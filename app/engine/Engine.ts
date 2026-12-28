@@ -23,6 +23,8 @@ export interface SmokeEngine {
 
 export interface EngineOptions {
   name: string
+  /** The line under the name on the label. */
+  kind: string
   words: readonly string[]
   reducedMotion: boolean
   /** The smoke is gone for good. The page has to live without it. */
@@ -93,7 +95,8 @@ function enableFloatTargets(gl: WebGL2RenderingContext): boolean {
 }
 
 class Engine implements SmokeEngine {
-  renderStill?: (progress: number, steps: number) => void
+  /** Exists only in screenshot builds. */
+  declare renderStill?: (progress: number, steps: number) => void
 
   private scene: Scene | null = null
   private ready = false
@@ -153,7 +156,7 @@ class Engine implements SmokeEngine {
   setBottleSize(size: BottleSize): void {
     this.size = size
     if (this.options.reducedMotion) this.sizeScale = SIZE_SCALE[size]
-    if (this.ready) this.scene?.label.draw(this.options.name, size)
+    if (this.ready) this.scene?.label.draw(this.options.name, this.options.kind, size)
     this.requestFrame()
   }
 
@@ -264,7 +267,7 @@ class Engine implements SmokeEngine {
   private redrawText(): void {
     if (!this.ready || !this.scene) return
     this.drawWord(this.scene)
-    this.scene.label.draw(this.options.name, this.size)
+    this.scene.label.draw(this.options.name, this.options.kind, this.size)
     this.requestFrame()
   }
 
@@ -350,7 +353,7 @@ class Engine implements SmokeEngine {
   private finishPrograms(scene: Scene): void {
     for (const program of scene.programs) program.finish()
     this.ready = true
-    scene.label.draw(this.options.name, this.size)
+    scene.label.draw(this.options.name, this.options.kind, this.size)
     // The window could have changed while the shaders were compiling.
     this.resize()
   }
@@ -389,6 +392,7 @@ class Engine implements SmokeEngine {
   }
 
   private enableScreenshots(): void {
+    if (!__SCREENSHOTS__) return // lets the bundler drop the rest
     if (this.scene) this.finishPrograms(this.scene)
     this.simulate(1, WARM_UP_DT)
     this.renderStill = (progress, steps) => {

@@ -4,6 +4,8 @@ import type { BottleSize, Viewport } from './story'
 const SERIF = '"Bodoni Moda", Didot, "Bodoni 72", serif'
 const SANS = '"Hanken Grotesk", system-ui, sans-serif'
 const MAX_WORD_WIDTH = 2048
+/** Extra line around the letters, in pixels of a 1280 wide screen. */
+const HAIRLINE = 0.7
 const LABEL_SIZE = 1024
 
 /** Wait for these before drawing text, or the canvas gets a fallback font. */
@@ -68,20 +70,25 @@ export class WordTexture extends TextTexture {
     // On a phone the word is near the top, on a desktop in the middle.
     const baseline = phone ? height * 0.2 + fontSize * 0.36 : height * 0.5 + fontSize * 0.3
     context.fillText(word, width / 2, baseline)
+    // The serifs are thinner than a pixel and vanish on Windows. A hairline keeps them.
+    context.strokeStyle = '#fff'
+    context.lineJoin = 'round'
+    context.lineWidth = HAIRLINE * Math.max(1, width / 1280)
+    context.strokeText(word, width / 2, baseline)
     this.upload()
   }
 }
 
 /** What is printed on the glass. */
 export class LabelTexture extends TextTexture {
-  draw(name: string, size: BottleSize): void {
+  draw(name: string, kind: string, size: BottleSize): void {
     const centre = LABEL_SIZE / 2
     this.begin(LABEL_SIZE, LABEL_SIZE)
     const { context } = this
     context.font = `500 122px ${SERIF}`
     context.fillText(name, centre, 560, LABEL_SIZE * 0.85)
     context.font = `500 38px ${SANS}`
-    context.fillText('eau de parfum', centre, 640)
+    context.fillText(kind, centre, 640)
     context.fillText(`${size} ml`, centre, 880)
     this.upload()
   }

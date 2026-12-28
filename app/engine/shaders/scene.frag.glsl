@@ -51,7 +51,8 @@ vec3 smokeColor(vec2 at) {
   return color + color * opacity * opacity * 0.35;
 }
 
-vec3 background(vec2 at) {
+// `wordBlur` is the mip level of the word: 0 is sharp.
+vec3 background(vec2 at, float wordBlur) {
   float density = dot(textureLod(dyeMap, at, 0.0).xy, vec2(1.0));
   vec2 wide = dyeTexel * 3.0;
   vec2 slope = vec2(
@@ -65,7 +66,7 @@ vec3 background(vec2 at) {
 
   // The smoke bends the letters. As the word dissolves it bends more and noise eats it.
   float dissolve = 1.0 - wordVisibility;
-  float letter = textureLod(wordMap, at + slope * (0.006 + dissolve * 0.16), 0.0).r;
+  float letter = textureLod(wordMap, at + slope * (0.006 + dissolve * 0.16), wordBlur).r;
   vec2 point = at * vec2(aspect, 1.0);
   float grain = noise(point * 9.0) * 0.65 + noise(point * 31.0) * 0.35;
   letter *= smoothstep(dissolve * 1.25 - 0.2, dissolve * 1.25, grain + 0.02);
@@ -237,8 +238,11 @@ vec3 shadeGlass(vec3 p, vec3 direction, mat3 toWorld) {
   vec3 seen;
   if (!trapped && worldRay.z < -0.12) {
     // The ray reaches the wall of smoke behind the bottle.
+    // Bevelled edges squeeze a lot of background into one pixel. Blur it, or it sparkles.
+    float flatness = min(abs(normal.z), abs(exitNormal.z));
+    float blur = 5.0 * (1.0 - smoothstep(0.9, 0.999, flatness));
     float toBackdrop = min(4.0, (-1.1 - worldPoint.z) / worldRay.z);
-    seen = background(bottleToScreen(worldPoint.xy + worldRay.xy * toBackdrop));
+    seen = background(bottleToScreen(worldPoint.xy + worldRay.xy * toBackdrop), blur);
   } else {
     seen = studio(worldRay) * 0.55 + smokeColor(bottleToScreen(worldPoint.xy + worldRay.xy * 0.9)) * 0.6;
   }
@@ -290,7 +294,7 @@ vec3 traceBottle(vec2 at, vec3 behind) {
 }
 
 void main() {
-  vec3 color = background(uv);
+  vec3 color = background(uv, 0.0);
 
   vec2 at = (uv * vec2(aspect, 1.0) - bottle.xy) / bottle.z;
   bool nearBottle = abs(at.x) < 0.95 && at.y > -bottleSize.y - 0.25 && at.y < bottleSize.y + 2.0;
