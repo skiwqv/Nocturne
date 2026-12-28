@@ -19,6 +19,8 @@ export default defineNuxtConfig({
   // Set NUXT_PUBLIC_SITE_URL when building for deploy, for example https://nocturne.example.workers.dev
   runtimeConfig: { public: { siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? '' } },
   buildDir: screenshots ? '.nuxt-screenshots' : '.nuxt',
+  // One page has no later navigation, so it does not need to ask the server about new versions.
+  experimental: { appManifest: false },
   compatibilityDate: '2026-12-01',
   nitro: screenshots ? { output: { dir: '.output-screenshots' } } : {},
   vite: {
