@@ -7,16 +7,17 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
-      link: ['bodoni-moda', 'hanken-grotesk'].map(font => ({
-        rel: 'preload',
-        as: 'font',
-        type: 'font/woff2',
-        href: `/fonts/${font}.woff2`,
-        crossorigin: '',
-      })),
+      meta: [{ name: 'theme-color', content: '#060508' }],
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/bodoni-moda.woff2', crossorigin: '' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/hanken-grotesk.woff2', crossorigin: '' },
+      ],
     },
   },
   css: ['~/assets/main.css'],
+  // Set NUXT_PUBLIC_SITE_URL when building for deploy, for example https://nocturne.example.workers.dev
+  runtimeConfig: { public: { siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? '' } },
   buildDir: screenshots ? '.nuxt-screenshots' : '.nuxt',
   compatibilityDate: '2026-12-01',
   nitro: screenshots ? { output: { dir: '.output-screenshots' } } : {},

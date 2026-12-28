@@ -2,8 +2,25 @@
 import { product, storyScenes } from '~/content/product'
 import { LAST_SCENE, clockAt, textOpacity } from '~/utils/progress'
 
+// Social networks need full addresses. The site address is known only when building for deploy.
+const siteUrl = useRuntimeConfig().public.siteUrl.replace(/\/$/, '')
+const title = `${product.name}, ${product.kind}`
+
+useSeoMeta({
+  description: product.description,
+  ogTitle: title,
+  ogDescription: product.description,
+  ogType: 'website',
+  ogUrl: siteUrl ? `${siteUrl}/` : undefined,
+  ogImage: `${siteUrl}/og.jpg`,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: `A glass perfume bottle in blue and peach smoke, in front of the word ${product.name}`,
+  twitterCard: 'summary_large_image',
+})
 useHead({
   title: product.name,
+  link: siteUrl ? [{ rel: 'canonical', href: `${siteUrl}/` }] : [],
   // Runs before the first paint: with WebGL2 the canvas paints the words, so hide the HTML ones.
   script: [{ innerHTML: 'if (window.WebGL2RenderingContext) document.documentElement.classList.add("smoke")' }],
 })
@@ -29,6 +46,7 @@ function showPlainPage() {
       v-if="hasSmoke"
       :key="String(reducedMotion)"
       :name="product.name"
+      :kind="product.kind"
       :words="words"
       :progress="progress"
       :size="size"

@@ -4,6 +4,7 @@ import { createEngine } from '~/engine/Engine'
 
 const props = defineProps<{
   name: string
+  kind: string
   words: readonly string[]
   progress: number
   size: BottleSize
@@ -22,6 +23,7 @@ onMounted(async () => {
   if (!canvas.value) return
   engine = createEngine(canvas.value, {
     name: props.name,
+    kind: props.kind,
     words: props.words,
     reducedMotion: props.reducedMotion,
     onFail: () => emit('fail'),
