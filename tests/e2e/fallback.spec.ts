@@ -2,11 +2,8 @@ import { expect, test } from '@playwright/test'
 import { product, storyScenes } from '../../app/content/product'
 import { disableWebGL, watchConsole } from './helpers'
 
-test.beforeEach(async ({ page }) => {
-  await disableWebGL(page)
-})
-
 test('without WebGL the page is readable and the shop works', async ({ page }) => {
+  await disableWebGL(page)
   const problems = watchConsole(page)
   await page.goto('/')
 
@@ -22,4 +19,12 @@ test('without WebGL the page is readable and the shop works', async ({ page }) =
   await expect(page.getByTestId('price')).toHaveText('€138')
   await expect(page.getByTestId('bag-count')).toHaveText('1')
   expect(problems).toEqual([])
+})
+
+test('the words are readable even if the scripts do not load', async ({ page }) => {
+  await page.route('**/_nuxt/*.js', route => route.abort())
+  await page.goto('/')
+  await expect(page.locator('html')).not.toHaveClass(/smoke/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('position', 'static')
+  await expect(page.locator('#leather .panel')).toHaveCSS('opacity', '1')
 })
