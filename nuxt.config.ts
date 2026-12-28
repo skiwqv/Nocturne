@@ -22,7 +22,14 @@ export default defineNuxtConfig({
   // One page has no later navigation, so it does not need to ask the server about new versions.
   experimental: { appManifest: false },
   compatibilityDate: '2026-12-01',
-  nitro: screenshots ? { output: { dir: '.output-screenshots' } } : {},
+  nitro: {
+    output: screenshots ? { dir: '.output-screenshots' } : {},
+    prerender: {
+      routes: ['/bag', '/checkout'],
+      // bag.html instead of bag/index.html, so Cloudflare serves /bag without a redirect.
+      autoSubfolderIndex: false,
+    },
+  },
   vite: {
     define: { __SCREENSHOTS__: JSON.stringify(screenshots) },
   },

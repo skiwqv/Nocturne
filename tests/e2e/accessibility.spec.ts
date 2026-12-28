@@ -18,6 +18,18 @@ for (const anchor of ['', '#smoke', '#buy']) {
   })
 }
 
+test('axe finds nothing serious in the bag and the checkout', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('nocturne-bag', '{"50":2,"100":1}'))
+  for (const path of ['/bag', '/checkout']) {
+    await page.goto(path)
+    await expect(page.getByTestId('total')).toBeVisible()
+    expect(await seriousProblems(page)).toEqual([])
+  }
+  await page.getByRole('button', { name: 'Place order' }).click()
+  await expect(page.getByText('Enter your name')).toBeVisible()
+  expect(await seriousProblems(page)).toEqual([])
+})
+
 test('axe finds nothing serious without WebGL', async ({ page }) => {
   await disableWebGL(page)
   await page.goto('/')

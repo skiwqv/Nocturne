@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { product } from '~/content/product'
 
-defineProps<{ clock: string, bagCount: number }>()
+defineProps<{ clock: string, bagCount: number, fixed: boolean }>()
 </script>
 
 <template>
-  <header class="header">
-    <a
+  <header
+    class="header"
+    :class="{ fixed }"
+  >
+    <NuxtLink
       class="logo"
-      href="#top"
-    >{{ product.name }}</a>
+      to="/#top"
+    >{{ product.name }}</NuxtLink>
     <span
       class="clock"
       aria-hidden="true"
@@ -18,24 +21,30 @@ defineProps<{ clock: string, bagCount: number }>()
       class="links"
       aria-label="Main"
     >
-      <a
+      <NuxtLink
         class="notes"
-        href="#bergamot"
-      >Notes</a>
-      <a href="#buy">Bag <span data-testid="bag-count">{{ bagCount }}</span></a>
+        to="/#bergamot"
+      >Notes</NuxtLink>
+      <NuxtLink to="/#buy">Shop</NuxtLink>
+      <NuxtLink to="/bag">Bag <span data-testid="bag-count">{{ bagCount }}</span></NuxtLink>
     </nav>
   </header>
 </template>
 
 <style scoped>
 .header {
-  position: fixed;
+  position: absolute;
   z-index: 3;
   inset: 0 0 auto;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 22px var(--side);
+}
+
+/* The landing scrolls behind the header. Other pages scroll it away with the text. */
+.fixed {
+  position: fixed;
 }
 
 a {
@@ -67,6 +76,10 @@ a {
 @media (max-width: 760px) {
   .header {
     padding: 14px 20px;
+  }
+
+  .links {
+    gap: 18px;
   }
 
   .notes {

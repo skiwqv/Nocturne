@@ -22,23 +22,23 @@ test('choosing a size changes the price', async ({ page }) => {
   await expect(price).toHaveText('€138')
 })
 
-test('the bag counts, reports and is empty after a reload', async ({ page }) => {
+test('the bag counts, reports and survives a reload', async ({ page }) => {
   await page.goto('/#buy')
   const count = page.getByTestId('bag-count')
 
   await page.getByRole('button', { name: 'Add to bag' }).click()
   await expect(count).toHaveText('1')
-  await expect(page.getByRole('status')).toHaveText('50 ml is in your bag.')
+  await expect(page.locator('#buy').getByRole('status')).toHaveText('50 ml is in your bag (1 in total).')
   await page.getByRole('button', { name: 'Add another' }).click()
   await expect(count).toHaveText('2')
-  await expect(page.getByRole('status')).toHaveText('50 ml is in your bag. 2 bottles in total.')
+  await expect(page.locator('#buy').getByRole('status')).toHaveText('50 ml is in your bag (2 in total).')
 
   await page.getByRole('radio', { name: '30 ml', exact: true }).check()
   await expect(page.getByRole('button', { name: 'Add to bag' })).toBeVisible()
   await expect(page.getByText(product.disclaimer)).toBeVisible()
 
   await page.reload()
-  await expect(count).toHaveText('0')
+  await expect(count).toHaveText('2')
 })
 
 test('header links lead to their scenes', async ({ page, isMobile }) => {
@@ -46,7 +46,7 @@ test('header links lead to their scenes', async ({ page, isMobile }) => {
   const clock = page.locator('header [aria-hidden]')
   await expect(clock).toHaveText('21:00')
 
-  await page.getByRole('link', { name: /Bag/ }).click()
+  await page.getByRole('link', { name: 'Shop' }).click()
   await expect(clock).toHaveText('08:00')
   if (!isMobile) {
     await page.getByRole('link', { name: 'Notes' }).click()

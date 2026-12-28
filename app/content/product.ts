@@ -61,5 +61,9 @@ export const sizes: readonly Size[] = [30, 50, 100]
 export const defaultSize: Size = 50
 
 export function formatPrice(size: Size): string {
-  return `€${prices[size]}`
+  return formatEuro(prices[size])
+}
+
+export function formatEuro(amount: number): string {
+  return `€${amount}`
 }

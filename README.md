@@ -1,6 +1,6 @@
 # Nocturne
 
-A one-page landing for a perfume that does not exist. Scrolling takes you through one night: nine in the evening, three scent notes, breakfast, the shop. The smoke, the glass and the light are computed in the browser. There are no images and no 3D models on the page.
+A landing and a small shop for a perfume that does not exist. Scrolling takes you through one night: nine in the evening, three scent notes, breakfast, the shop. Then there is a bag and a checkout. The smoke, the glass and the light are computed in the browser. There are no images and no 3D models on the site.
 
 ![The first scene: a glass bottle in blue and peach smoke](docs/images/hero.jpg)
 
@@ -20,7 +20,11 @@ app/content/product.ts               the name, the copy, the prices
 app/engine/                          plain TypeScript: no Vue, no Nuxt
 ```
 
-They meet in one component, `SmokeCanvas.client.vue`, through four methods: `setProgress`, `setBottleSize`, `puff`, `destroy`. ESLint stops the engine from importing Vue.
+The bag lives in the browser storage. The checkout checks the form but has no server behind it: nothing is sent, and the page says so.
+
+The canvas sits above the pages in `app.vue`, so the smoke never restarts. Going from the landing to the bag rolls the night forward to the last scene.
+
+Vue and the engine meet in one component, `SmokeCanvas.client.vue`, through four methods: `setProgress`, `setBottleSize`, `puff`, `destroy`. ESLint stops the engine from importing Vue.
 
 Every frame runs seven shader programs:
 

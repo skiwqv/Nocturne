@@ -2,15 +2,9 @@
 import { buyScene, product } from '~/content/product'
 
 defineProps<{ opacity: number }>()
-const emit = defineEmits<{ added: [] }>()
 
 const { size, price, buttonLabel, status, selectSize, add } = useBag()
 const section = useTemplateRef('section')
-
-function submit() {
-  add()
-  emit('added')
-}
 
 // The form is transparent until its scene. If the keyboard gets here first, scroll to it.
 function showScene(event: FocusEvent) {
@@ -32,9 +26,11 @@ function showScene(event: FocusEvent) {
     >
       <form
         class="form"
-        @submit.prevent="submit"
+        @submit.prevent="add"
       >
-        <h2>{{ buyScene.title }}</h2>
+        <h2 class="title">
+          {{ buyScene.title }}
+        </h2>
         <p class="lead">
           {{ buyScene.text }}
         </p>
@@ -43,7 +39,7 @@ function showScene(event: FocusEvent) {
           @update:model-value="selectSize"
         />
         <button
-          class="add"
+          class="action"
           type="submit"
         >
           <span>{{ buttonLabel }}</span>
@@ -52,12 +48,13 @@ function showScene(event: FocusEvent) {
         <p class="note">
           {{ product.disclaimer }}
         </p>
-        <p
-          class="note status"
-          role="status"
-        >
-          {{ status }}
-        </p>
+        <div class="after">
+          <span role="status">{{ status }}</span>
+          <NuxtLink
+            v-if="status"
+            to="/bag"
+          >View bag</NuxtLink>
+        </div>
       </form>
     </div>
   </section>
@@ -86,34 +83,9 @@ function showScene(event: FocusEvent) {
   margin-right: clamp(0px, 7vw, 120px);
 }
 
-h2 {
-  margin: 0 0 18px;
-  font: 500 clamp(46px, 5.4vw, 82px)/0.98 var(--serif);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
 .lead {
   max-width: 34ch;
   margin: 0 0 26px;
-}
-
-.add {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  margin-top: 14px;
-  padding: 17px 20px;
-  border: 0;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font: 500 17px/1.3 var(--sans);
-  cursor: pointer;
-  transition: background 0.25s;
-}
-
-.add:hover {
-  background: #ffc6a9;
 }
 
 .note {
@@ -123,10 +95,18 @@ h2 {
 }
 
 /* Hangs below the form, so the form does not jump when the message appears. */
-.status {
+.after {
   position: absolute;
   top: 100%;
-  margin: 0;
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.after a {
+  color: inherit;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 760px) {
@@ -138,11 +118,6 @@ h2 {
   .form {
     width: 100%;
     margin: 0;
-  }
-
-  h2 {
-    margin-bottom: 10px;
-    font-size: 44px;
   }
 
   .lead {

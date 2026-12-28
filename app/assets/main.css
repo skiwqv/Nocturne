@@ -47,6 +47,41 @@ body {
   outline-offset: 3px;
 }
 
+/* Large heading of the shop: the form, the bag and the checkout. */
+.title {
+  margin: 0 0 18px;
+  font: 500 clamp(46px, 5.4vw, 82px)/0.98 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* The one main button of a page. Also used for links that look like it. */
+.action {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 14px;
+  padding: 17px 20px;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 500 17px/1.3 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+
+.action:hover {
+  background: #ffc6a9;
+}
+
+@media (max-width: 760px) {
+  .title {
+    margin-bottom: 10px;
+    font-size: 44px;
+  }
+}
+
 /* Out of sight, still there for screen readers and search engines. */
 .visually-hidden {
   position: absolute;

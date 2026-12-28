@@ -76,4 +76,11 @@ watch(() => props.puffs, () => engine?.puff())
   height: 100lvh;
   pointer-events: none;
 }
+
+/* On a phone the text of the shop pages lies right on the smoke, so the smoke steps back. */
+@media (max-width: 760px) {
+  .quiet {
+    opacity: 0.3;
+  }
+}
 </style>
