@@ -1,6 +1,9 @@
-# Local design reference, never published
+# Local design reference and agent rules, never published
 reference/
 SPEC.md
+AGENTS.md
+CLAUDE.md
+.wrangler/
 
 # Dependencies and build output
 node_modules/
