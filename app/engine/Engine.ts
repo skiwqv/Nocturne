@@ -34,7 +34,8 @@ export interface EngineOptions {
 const PHONE_WIDTH = 760
 /** Steps run before the first picture, so the page opens with smoke already in the air. */
 const WARM_UP_STEPS = 90
-const WARM_UP_STEPS_PER_FRAME = 10
+/** Spread over half a second, so the page can still react to a tap. */
+const WARM_UP_STEPS_PER_FRAME = 3
 const WARM_UP_DT = 1 / 50
 /** With reduced motion the smoke moves this much, and only when the visitor scrolls. */
 const STILL_STEPS = 4
