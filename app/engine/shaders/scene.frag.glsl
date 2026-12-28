@@ -23,6 +23,7 @@ uniform float capLift;        // 0 closed, 1 taken away
 uniform float wordVisibility;
 uniform float shadeLeft;      // darkens the smoke behind the text
 uniform float shadeRight;     // darkens the smoke behind the form
+uniform vec2 shadeSpan;       // height where the left shade starts and where it is full
 
 const int NOTHING = -1;
 const int GLASS = 0;
@@ -71,9 +72,11 @@ vec3 background(vec2 at) {
   vec3 letterColor = mix(vec3(0.96, 0.93, 0.9), smokeColor(at) * 1.25 + 0.12, min(0.3, density * 0.4));
   color = mix(color, letterColor, letter);
 
-  float left = smoothstep(0.46, 0.02, at.y) * (1.0 - smoothstep(0.25, 0.72, at.x * aspect / max(aspect, 1.1)));
+  float left = smoothstep(shadeSpan.x, shadeSpan.y, at.y) * (1.0 - smoothstep(0.25, 0.72, at.x * aspect / max(aspect, 1.1)));
   color *= 1.0 - shadeLeft * left;
   color *= 1.0 - shadeRight * smoothstep(0.42, 0.66, at.x);
+  // Always a little darker at the top, so the header stays readable over bright smoke.
+  color *= 1.0 - 0.62 * smoothstep(0.82, 0.93, at.y);
   return color;
 }
 

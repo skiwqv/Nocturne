@@ -174,6 +174,9 @@ export interface StoryFrame {
   wordRelease: number
   shadeLeft: number
   shadeRight: number
+  /** Height where the left shade starts, and where it is full. */
+  shadeFrom: number
+  shadeTo: number
   emitters: Emitter[]
 }
 
@@ -195,6 +198,8 @@ export function createStoryFrame(): StoryFrame {
     wordRelease: 0,
     shadeLeft: 0,
     shadeRight: 0,
+    shadeFrom: 0,
+    shadeTo: 0,
     emitters: Array.from({ length: EMITTER_COUNT }, () => emitter(0, 0, 0, 0, 0, 0, 0, 0)),
   }
 }
@@ -229,6 +234,9 @@ export function blendStory(frame: StoryFrame, progress: number, viewport: Viewpo
   const shop = smoothstep(3.3, 3.8, position)
   frame.shadeLeft = viewport.phone ? 0.88 : 0.88 * (1 - shop)
   frame.shadeRight = viewport.phone ? 0 : 0.78 * shop
+  // On a phone the form is below the bottle and taller than the text of other scenes.
+  frame.shadeFrom = viewport.phone ? mix(0.46, 0.52, shop) : 0.46
+  frame.shadeTo = viewport.phone ? mix(0.02, 0.34, shop) : 0.02
 }
 
 function blendBottle(

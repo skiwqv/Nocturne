@@ -41,6 +41,7 @@ export class BottleRenderer {
     scene.setFloat('wordVisibility', frame.wordVisibility)
     scene.setFloat('shadeLeft', frame.shadeLeft)
     scene.setFloat('shadeRight', frame.shadeRight)
+    scene.setVec2('shadeSpan', frame.shadeFrom, frame.shadeTo)
     this.triangle.draw()
   }
 
