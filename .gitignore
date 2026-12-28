@@ -6,6 +6,8 @@ SPEC.md
 node_modules/
 .nuxt/
 .output/
+.nuxt-screenshots/
+.output-screenshots/
 .data/
 dist/
 *.tsbuildinfo
